@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduTrack — Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="admin-page">
+
+  <!-- Animated Background -->
+  <div class="bg-orbs admin-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- Admin Header -->
+  <header class="header admin-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎓</span>
+        <span class="logo-text">EduTrack</span>
+        <span class="admin-badge">Admin</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-refresh" onclick="loadAttendance()">🔄 Refresh</button>
+        <a href="index.html" class="btn-back">← Exit</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <div class="stat-num" id="totalCount">—</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+          <div class="stat-num" id="todayCount">—</div>
+          <div class="stat-label">Today</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏛️</div>
+        <div class="stat-info">
+          <div class="stat-num" id="branchCount">—</div>
+          <div class="stat-label">Branches Active</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📖</div>
+        <div class="stat-info">
+          <div class="stat-num" id="subjectCount">—</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card filter-card">
+      <div class="filter-header">
+        <h2 class="card-title">🔍 Filter Records</h2>
+        <button class="btn-clear-filter" onclick="clearFilters()">Clear All</button>
+      </div>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label class="form-label">📅 Date</label>
+          <input type="date" id="filterDate" class="form-input" onchange="applyFilters()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">📚 Year</label>
+          <div class="select-wrap">
+            <select id="filterYear" class="form-select" onchange="applyFilters()">
+              <option value="">All Years</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🏛️ Branch</label>
+          <div class="select-wrap">
+            <select id="filterBranch" class="form-select" onchange="applyFilters()">
+              <option value="">All Branches</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="CSE(AI&ML)">CSE (AI&ML)</option>
+              <option value="CSE(DS)">CSE (DS)</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📖 Subject</label>
+          <input type="text" id="filterSubject" class="form-input" placeholder="Any subject" oninput="applyFilters()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">⏰ Period</label>
+          <div class="select-wrap">
+            <select id="filterPeriod" class="form-select" onchange="applyFilters()">
+              <option value="">All Periods</option>
+              <option value="Period 1">Period 1</option>
+              <option value="Period 2">Period 2</option>
+              <option value="Period 3">Period 3</option>
+              <option value="Period 4">Period 4</option>
+              <option value="Period 5">Period 5</option>
+              <option value="Period 6">Period 6</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Card -->
+    <div class="card export-card">
+      <div class="export-info">
+        <span id="filteredCount" class="export-count">0 records</span>
+        <span class="export-label">matching filters</span>
+      </div>
+      <div class="export-btns">
+        <button class="btn-export csv" onclick="exportCSV()">
+          <span>📄</span> Export CSV
+        </button>
+        <button class="btn-export excel" onclick="exportExcel()">
+          <span>📊</span> Export Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="attendance-table" id="attendanceTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Year</th>
+              <th>Branch</th>
+              <th>Subject</th>
+              <th>Period</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
+              <th>Date & Time</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="8" class="table-loading">
+                <div class="spinner small"></div>
+                Loading records...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer admin-footer">
+    <p class="footer-copy">© 2025 EduTrack Admin Dashboard • Secure Access</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

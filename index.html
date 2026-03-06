@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduTrack — Smart Attendance</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎓</span>
+        <span class="logo-text">EduTrack</span>
+      </div>
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <span>Live System</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Hero Banner -->
+    <div class="hero-card">
+      <div class="hero-content">
+        <h1 class="hero-title">Mark Your<br/><span class="gradient-text">Attendance</span></h1>
+        <p class="hero-sub">GPS-verified • Secure • Instant</p>
+      </div>
+      <div class="hero-icon-wrap">
+        <div class="hero-icon">📍</div>
+      </div>
+    </div>
+
+    <!-- Attendance Form Card -->
+    <div class="card form-card">
+      <div class="card-header">
+        <h2 class="card-title">Student Details</h2>
+        <p class="card-sub">Fill all fields to proceed</p>
+      </div>
+
+      <div class="form-grid">
+        <!-- Year -->
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-icon">📚</span> Academic Year
+          </label>
+          <div class="select-wrap">
+            <select id="yearSelect" class="form-select">
+              <option value="">Select Year</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Branch -->
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-icon">🏛️</span> Branch
+          </label>
+          <div class="select-wrap">
+            <select id="branchSelect" class="form-select">
+              <option value="">Select Branch</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="CSE(AI&ML)">CSE (AI&ML)</option>
+              <option value="CSE(DS)">CSE (DS)</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Subject -->
+        <div class="form-group full-width">
+          <label class="form-label">
+            <span class="label-icon">📖</span> Subject
+          </label>
+          <div class="input-wrap">
+            <input 
+            type="text"
+            id="subjectInput"
+            class="form-input"
+            placeholder="Enter Subject Name"
+            required>
+          </div>
+        </div>
+
+        <!-- Period -->
+        <div class="form-group full-width">
+          <label class="form-label">
+            <span class="label-icon">⏰</span> Period
+          </label>
+          <div class="period-grid">
+            <button class="period-btn" data-period="Period 1">P1</button>
+            <button class="period-btn" data-period="Period 2">P2</button>
+            <button class="period-btn" data-period="Period 3">P3</button>
+            <button class="period-btn" data-period="Period 4">P4</button>
+            <button class="period-btn" data-period="Period 5">P5</button>
+            <button class="period-btn" data-period="Period 6">P6</button>
+          </div>
+          <input type="hidden" id="periodInput" value="" />
+        </div>
+      </div>
+
+      <!-- Mark Attendance Button -->
+      <button class="btn-mark" id="markBtn" onclick="handleMarkAttendance()">
+        <span class="btn-icon">📍</span>
+        <span class="btn-text">Mark Attendance</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- Status Card (hidden by default) -->
+    <div class="card status-card" id="statusCard" style="display:none;">
+      <div class="status-content" id="statusContent"></div>
+    </div>
+
+    <!-- Location Info Card -->
+    <div class="card info-card">
+      <div class="info-item">
+        <span class="info-icon">🏫</span>
+        <div>
+          <div class="info-title">Campus Detection</div>
+          <div class="info-desc">Must be within 200m of college</div>
+        </div>
+      </div>
+      <div class="info-divider"></div>
+      <div class="info-item">
+        <span class="info-icon">⏱️</span>
+        <div>
+          <div class="info-title">50-Minute Rule</div>
+          <div class="info-desc">Wait 50 mins between periods</div>
+        </div>
+      </div>
+      <div class="info-divider"></div>
+      <div class="info-item">
+        <span class="info-icon">🔒</span>
+        <div>
+          <div class="info-title">No Duplicates</div>
+          <div class="info-desc">Each period recorded once only</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-copy">© 2025 EduTrack College Attendance System</p>
+    <button class="admin-link" id="adminBtn" onclick="openAdminPanel()">⚙️ Admin Panel</button>
+  </footer>
+
+  <!-- Loading Overlay -->
+  <div class="overlay" id="loadingOverlay" style="display:none;">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p class="loader-text" id="loaderText">Detecting location...</p>
+      <p class="loader-sub">Please allow GPS access</p>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div class="modal-overlay" id="adminModal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-icon">🔐</span>
+        <h3 class="modal-title">Admin Access</h3>
+        <button class="modal-close" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p class="modal-desc">Enter the administrator password to continue.</p>
+      <div class="modal-input-wrap">
+        <input type="password" id="adminPassInput" class="modal-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') verifyAdmin()" />
+        <button class="modal-toggle" onclick="togglePass()">👁</button>
+      </div>
+      <div class="modal-error" id="adminError" style="display:none;">❌ Incorrect password. Try again.</div>
+      <button class="btn-modal" onclick="verifyAdmin()">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
